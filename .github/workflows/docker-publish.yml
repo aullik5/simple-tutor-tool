@@ -20,7 +20,7 @@ jobs:
     name: 构建并推送多平台镜像
     # ubuntu-latest 自 2026-10-19 起渐进迁移到 Ubuntu 26.04（至 11-19），窗口期内同一工作流
     # 会随机落在 24/26 两代系统上；显式钉 24.04 保证多架构构建环境确定。
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || fromJSON(vars.KROW_CI_TABLE || '{}')[format('vm@{0}{1}', github.event_name, github.event.pull_request.draft && '-draft' || '')] || fromJSON(vars.KROW_CI_TABLE || '{}')['vm'] || 'ubuntu-24.04' }}
     env:
       # 双平台：amd64 覆盖绝大多数服务器，arm64 覆盖树莓派 / ARM 云主机。
       # 若 arm64 构建过慢或失败（better-sqlite3 原生依赖在 QEMU 下偶发问题），

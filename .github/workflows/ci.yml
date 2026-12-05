@@ -16,7 +16,7 @@ jobs:
     name: lint / typecheck / test / build
     # ubuntu-latest 自 2026-10-19 起渐进迁移到 Ubuntu 26.04（至 11-19），窗口期内同一工作流
     # 会随机落在 24/26 两代系统上；显式钉 24.04 保证构建环境确定。切 26.04 时另行专门验证。
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || fromJSON(vars.KROW_CI_TABLE || '{}')[format('light@{0}{1}', github.event_name, github.event.pull_request.draft && '-draft' || '')] || fromJSON(vars.KROW_CI_TABLE || '{}')['light'] || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - name: 检出代码
@@ -85,7 +85,7 @@ jobs:
     # 钉 24.04 而非跟随 ubuntu-latest 渐进迁移（2026-10-19 起）到 26.04：webkit 的 apt 系统
     # 库随发行版走。Playwright 1.61 起官方支持 Ubuntu 26.04（本仓库 @playwright/test 1.63），
     # 后续可单独起分支跑一轮 e2e 验证后再切 ubuntu-26.04
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || fromJSON(vars.KROW_CI_TABLE || '{}')[format('browser@{0}{1}', github.event_name, github.event.pull_request.draft && '-draft' || '')] || fromJSON(vars.KROW_CI_TABLE || '{}')['browser'] || 'ubuntu-24.04' }}
     timeout-minutes: 40
     steps:
       - name: 检出代码
